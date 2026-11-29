@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep keyboard backlight on (override Samsung ambient-light auto-off)
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/kbd-backlight-keepalive 3
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

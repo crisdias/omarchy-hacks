@@ -1,0 +1,14 @@
+#!/bin/bash
+# Mantém o backlight do teclado aceso: reaplica o nível atual a cada N segundos,
+# anulando o auto-off do firmware Samsung (sensor de luz ambiente).
+# - Nível 0 (você desligou) é respeitado.
+# - Não interfere quando a tela de bloqueio do Omarchy apagou o teclado.
+INTERVAL="${1:-3}"
+dev=$(basename /sys/class/leds/*kbd_backlight* 2>/dev/null)
+[[ -e /sys/class/leds/$dev ]] || { echo "sem backlight de teclado" >&2; exit 1; }
+lock_saved="${XDG_RUNTIME_DIR:-/tmp}/omarchy-brightness-keyboard-$dev"
+while sleep "$INTERVAL"; do
+  [[ -s $lock_saved ]] && continue
+  level=$(<"/sys/class/leds/$dev/brightness")
+  (( level > 0 )) && brightnessctl -q -d "$dev" set "$level"
+done

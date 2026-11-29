@@ -1,0 +1,12 @@
+[Unit]
+Description=Recover Galaxy Book keyboard and audio after hibernation
+DefaultDependencies=no
+After=systemd-hibernate.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/galaxybook-hibernate-recovery recover
+TimeoutStartSec=90
+
+[Install]
+WantedBy=hibernate.target

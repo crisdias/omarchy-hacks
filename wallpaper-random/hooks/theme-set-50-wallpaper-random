@@ -1,0 +1,3 @@
+#!/bin/bash
+# Mantém o fundo Frieren aleatório quando o tema muda
+"$HOME/.local/bin/wallpaper-random"

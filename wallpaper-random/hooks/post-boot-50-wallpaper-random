@@ -1,0 +1,3 @@
+#!/bin/bash
+# Fundo aleatório da pasta Frieren a cada login
+"$HOME/.local/bin/wallpaper-random"

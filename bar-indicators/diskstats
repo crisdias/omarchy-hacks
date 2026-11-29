@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+import json
+import os
+import math
+
+s = os.statvfs('/')
+total = s.f_blocks * s.f_frsize
+available = s.f_bavail * s.f_frsize
+used = (s.f_blocks - s.f_bfree) * s.f_frsize
+percent = math.ceil(100 * used / (used + available)) if used + available else 0
+gib = 1024 ** 3
+print(json.dumps({'text': f'󰋊 {percent}%', 'tooltip': f'Disco (/): {used / gib:.1f} GiB usados de {total / gib:.1f} GiB\nDisponível: {available / gib:.1f} GiB'}, ensure_ascii=False))

@@ -1,0 +1,20 @@
+#!/bin/bash
+# Sorteia um fundo de ~/Pictures/Wallpapers/Frieren (ou da pasta passada em $1)
+# e aplica com o comando do Omarchy. Evita repetir o fundo atual.
+set -euo pipefail
+
+DIR="${1:-$HOME/Pictures/Wallpapers/Frieren}"
+CURRENT=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)
+
+mapfile -d '' -t IMAGES < <(
+  find -L "$DIR" -maxdepth 1 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.bmp' \) -print0
+)
+(( ${#IMAGES[@]} > 0 )) || { echo "Nenhuma imagem em $DIR" >&2; exit 1; }
+
+if (( ${#IMAGES[@]} > 1 )); then
+  mapfile -d '' -t IMAGES < <(printf '%s\0' "${IMAGES[@]}" | grep -zvxF -- "$CURRENT")
+fi
+
+PICK=${IMAGES[RANDOM % ${#IMAGES[@]}]}
+exec omarchy theme bg set "$PICK"

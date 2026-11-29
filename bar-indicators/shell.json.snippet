@@ -1,0 +1,27 @@
+// Módulos para a seção "right" da barra em ~/.config/omarchy/shell.json.
+// Os scripts ficam em ~/.config/omarchy/bar/scripts/. Os onClick abrem o TMOG e o DiskTree;
+// troque pelo programa que preferir.
+{
+  "exec": "~/.config/omarchy/bar/scripts/sysstats",
+  "id": "sysstats",
+  "interval": 3,
+  "onClick": "~/.local/opt/tmog/appdir/AppRun",
+  "tooltip": "CPU e memória",
+  "type": "command"
+},
+{
+  "exec": "~/.config/omarchy/bar/scripts/diskstats",
+  "id": "diskstats",
+  "interval": 60,
+  "onClick": "disktree --disk",
+  "tooltip": "Espaço em disco",
+  "type": "command"
+},
+{
+  "exec": "printf '󰂚'",
+  "id": "crisdias.notifications",
+  "interval": 3600,
+  "onClick": "omarchy-shell notifications showHistory",
+  "tooltip": "Notificações recentes",
+  "type": "command"
+}

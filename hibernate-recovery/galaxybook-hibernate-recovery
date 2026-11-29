@@ -1,0 +1,71 @@
+#!/bin/bash
+set -u
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+state=/run/galaxybook-hibernate-brightness
+led=/sys/class/leds/samsung-galaxybook::kbd_backlight/brightness
+driver=/sys/bus/pci/drivers/sof-audio-pci-intel-tgl
+device=0000:00:1f.3
+user=${GALAXYBOOK_USER:-$(id -nu 1000)}  # dono da sessão de áudio (padrão: uid 1000)
+uid=$(id -u "$user") || exit 1
+runtime=/run/user/$uid
+
+case ${1:-} in
+  save)
+    rm -f "$state"
+    if [[ -r $led ]]; then
+      read -r level < "$led"
+      [[ $level =~ ^[0-3]$ ]] && printf '%s\n' "$level" > "$state"
+    fi
+    exit 0
+    ;;
+  recover) ;;
+  *) echo 'Uso: galaxybook-hibernate-recovery save|recover' >&2; exit 2 ;;
+esac
+
+failed=0
+echo 'Recarregando driver Samsung'
+if modprobe -r samsung_galaxybook && modprobe samsung_galaxybook; then
+  if [[ -f $state && -w $led ]]; then
+    read -r level < "$state"
+    # A tela de bloqueio pode estar gerenciando o brilho separadamente.
+    lockfile="$runtime/omarchy-brightness-keyboard-samsung-galaxybook::kbd_backlight"
+    if [[ $level =~ ^[0-3]$ && ! -s $lockfile ]]; then
+      printf '%s\n' "$level" > "$led" || failed=1
+    fi
+  fi
+else
+  echo 'Falha ao recarregar driver Samsung' >&2
+  failed=1
+fi
+rm -f "$state"
+
+userctl() {
+  runuser -u "$user" -- env XDG_RUNTIME_DIR="$runtime" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" systemctl --user "$@"
+}
+start_audio() {
+  userctl start pipewire.socket pipewire-pulse.socket pipewire.service pipewire-pulse.service wireplumber.service
+}
+if [[ ! -S $runtime/bus || ! -e $driver/$device ]]; then
+  echo 'Sessão de áudio ou dispositivo esperado indisponível; áudio não reinicializado' >&2
+  exit 1
+fi
+trap 'start_audio || echo "Falha ao iniciar serviços de áudio" >&2' EXIT
+echo 'Parando serviços de áudio da sessão'
+if ! userctl stop wireplumber.service pipewire-pulse.service pipewire.service pipewire-pulse.socket pipewire.socket; then
+  echo 'Não foi possível parar os serviços; driver de áudio não será desconectado' >&2
+  exit 1
+fi
+echo 'Reconectando driver de áudio SOF'
+if printf '%s' "$device" > "$driver/unbind"; then
+  if ! printf '%s' "$device" > "$driver/bind"; then
+    echo 'Falha ao reconectar driver de áudio; reinicie o notebook' >&2
+    failed=1
+  fi
+else
+  echo 'Falha ao desconectar driver de áudio' >&2
+  failed=1
+fi
+start_audio || failed=1
+trap - EXIT
+exit "$failed"

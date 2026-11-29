@@ -1,0 +1,83 @@
+#!/bin/bash
+# Cris Work Layout: tiles (dwindle) no workspace 1
+#   Edge à esquerda | Claude Desktop (direita, em cima)
+#                   | terminal em $CRIS_WORK_DIR (direita, embaixo)
+# Uso: cris-work-layout [workspace]   (padrão: 1)
+set -u
+
+WS="${1:-1}"
+DIR="${CRIS_WORK_DIR:-$HOME}"
+EDGE_W=0.645   # fração da largura útil para o Edge
+TOP_H=0.69     # fração da altura útil para o Claude na coluna da direita
+CLAUDE_CLASS="com.anthropic.Claude"
+
+notify() { notify-send -a "Cris Work Layout" "$1" 2>/dev/null || echo "$1" >&2; }
+disp() { hyprctl dispatch "$1" >/dev/null; }
+
+clients_on_ws() { hyprctl clients -j | jq --argjson ws "$WS" '[.[] | select(.workspace.id == $ws)]'; }
+claude_window() { hyprctl clients -j | jq -r --arg c "$CLAUDE_CLASS" '[.[] | select(.class == $c)][0].address // empty'; }
+
+# O Claude Desktop é instância única: se já está aberto, a janela dele é reaproveitada.
+claude=$(claude_window)
+
+# O workspace precisa estar vazio (fora a janela do Claude, que vai ser reposicionada).
+if [[ $(clients_on_ws | jq --arg c "$CLAUDE_CLASS" '[.[] | select(.class != $c)] | length') -gt 0 ]]; then
+  notify "Workspace $WS não está vazio; feche as janelas dele antes de restaurar o layout."
+  exit 1
+fi
+
+# Tira o Claude do workspace por enquanto, para ele entrar depois no lugar certo.
+[[ -n $claude ]] && disp "hl.dsp.window.move({ workspace = \"special:cris-work-layout\", follow = false, window = \"address:$claude\" })"
+
+# Espera uma janela nova da classe $1 aparecer no workspace e imprime o endereço.
+wait_window() {
+  local class=$1 before=$2 tries=${3:-150} addr
+  for _ in $(seq 1 "$tries"); do
+    addr=$(clients_on_ws | jq -r --arg c "$class" --argjson old "$before" \
+      '.[] | select(.class == $c and (.address as $a | $old | index($a) | not)) | .address' | head -1)
+    [[ -n $addr ]] && { echo "$addr"; return 0; }
+    sleep 0.1
+  done
+  return 1
+}
+
+launch() { # launch <class> <tentativas> <command...>  -> imprime endereço da janela nova
+  local class=$1 tries=$2; shift 2
+  local before; before=$(clients_on_ws | jq -c '[.[].address]')
+  uwsm-app -- "$@" >/dev/null 2>&1 &
+  wait_window "$class" "$before" "$tries"
+}
+
+hyprctl eval "o.workspace_mode({ workspace = \"$WS\", mode = \"dwindle\" })" >/dev/null 2>&1
+disp "hl.dsp.focus({ workspace = \"$WS\" })"
+
+edge=$(launch microsoft-edge 150 microsoft-edge-stable --new-window) || { notify "Edge não abriu"; exit 1; }
+disp "hl.dsp.focus({ window = \"address:$edge\" })"
+
+if [[ -n $claude ]]; then
+  disp "hl.dsp.window.move({ workspace = \"$WS\", follow = true, window = \"address:$claude\" })"
+  top=$claude
+  sleep 0.3
+else
+  # O Electron pode demorar para abrir na primeira vez: espera até 30 s.
+  top=$(launch "$CLAUDE_CLASS" 300 claude-desktop) || { notify "Claude não abriu"; exit 1; }
+fi
+
+disp "hl.dsp.focus({ window = \"address:$top\" })"
+shell=$(launch foot 150 foot -D "$DIR") || { notify "Terminal não abriu"; exit 1; }
+sleep 0.3
+
+# Ajusta as proporções a partir da área ocupada pelas janelas.
+read -r ex ey ew eh < <(hyprctl clients -j | jq -r --arg a "$edge" '.[] | select(.address == $a) | "\(.at[0]) \(.at[1]) \(.size[0]) \(.size[1])"')
+read -r cx cw < <(hyprctl clients -j | jq -r --arg a "$top" '.[] | select(.address == $a) | "\(.at[0]) \(.size[0])"')
+read -r sy sh < <(hyprctl clients -j | jq -r --arg a "$shell" '.[] | select(.address == $a) | "\(.at[1]) \(.size[1])"')
+total_w=$(( cx + cw - ex ))
+total_h=$(( sy + sh - ey ))
+new_ew=$(awk -v t="$total_w" -v f="$EDGE_W" 'BEGIN{printf "%d", t*f}')
+new_ch=$(awk -v t="$total_h" -v f="$TOP_H" 'BEGIN{printf "%d", t*f}')
+
+disp "hl.dsp.window.resize({ x = $new_ew, y = $eh, relative = false, window = \"address:$edge\" })"
+sleep 0.2
+cw=$(hyprctl clients -j | jq -r --arg a "$top" '.[] | select(.address == $a) | .size[0]')
+disp "hl.dsp.window.resize({ x = $cw, y = $new_ch, relative = false, window = \"address:$top\" })"
+disp "hl.dsp.focus({ window = \"address:$top\" })"

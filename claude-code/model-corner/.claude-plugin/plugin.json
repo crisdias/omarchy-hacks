@@ -1,0 +1,1 @@
+{ "name": "model-corner", "version": "0.1.0", "description": "Mostra o modelo em uso no canto superior direito, em cinza discreto do tema", "types": "./types/index.d.ts" }

@@ -1,0 +1,11 @@
+// ABNT2 com ajustes do Cris:
+//   AltGr + -        → — (travessão)     AltGr + Shift + -  → – (meia-risca)
+//   AltGr + .        → … (reticências)   AltGr + Shift + .  → · (ponto do meio)
+// Usado em ~/.config/hypr/input.lua (kb_layout = "brcris").
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "br(abnt2)"
+    name[Group1] = "Portuguese (Brazil, Cris)";
+    key <AE11> { [ minus,  underscore, emdash,   endash         ] };
+    key <AB09> { [ period, greater,    ellipsis, periodcentered ] };
+};

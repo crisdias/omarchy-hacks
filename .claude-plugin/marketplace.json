@@ -1,0 +1,11 @@
+{
+  "name": "omarchy-hacks",
+  "owner": { "name": "Cris Dias" },
+  "plugins": [
+    {
+      "name": "model-corner",
+      "source": "./claude-code/model-corner",
+      "description": "Mostra o modelo em uso no canto superior direito do Claude Code, em cinza discreto do tema"
+    }
+  ]
+}

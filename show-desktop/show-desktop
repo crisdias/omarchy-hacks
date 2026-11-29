@@ -1,0 +1,32 @@
+#!/bin/bash
+# Mostrar o desktop sem mexer nas janelas: vai para um workspace vazio
+# ("desktop") e, na volta, retorna ao workspace de onde veio, com o layout intacto.
+# Uso: show-desktop [toggle|hide|restore]
+set -euo pipefail
+
+MODE=${1:-toggle}
+STATE="${XDG_RUNTIME_DIR:-/tmp}/show-desktop.from"
+CURRENT=$(hyprctl activeworkspace -j | jq -r '.name')
+
+go() { hyprctl dispatch "hl.dsp.focus({ workspace = \"$1\" })" >/dev/null; }
+
+hide() {
+  [[ $CURRENT == desktop ]] && return 0
+  hyprctl activeworkspace -j | jq -r '.id' >"$STATE"
+  go "name:desktop"
+}
+
+restore() {
+  [[ $CURRENT == desktop ]] || return 0
+  local from
+  from=$(cat "$STATE" 2>/dev/null || true)
+  [[ $from =~ ^[0-9]+$ ]] || from=1
+  go "$from"
+}
+
+case $MODE in
+  hide) hide ;;
+  restore) restore ;;
+  toggle) if [[ $CURRENT == desktop ]]; then restore; else hide; fi ;;
+  *) echo "Uso: show-desktop [toggle|hide|restore]" >&2; exit 1 ;;
+esac

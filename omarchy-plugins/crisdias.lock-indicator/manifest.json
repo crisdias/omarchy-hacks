@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "crisdias.lock-indicator",
+  "name": "Lock indicator (caps + num)",
+  "version": "1.1.0-crisdias.1",
+  "author": "Mero J. (fork: crisdias)",
+  "description": "Caps Lock and Num Lock letter indicators, with a short sound on change",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "LockIndicator.qml"
+  },
+  "barWidget": {
+    "displayName": "Lock indicator (caps + num)",
+    "description": "C for Caps Lock, N for Num Lock; plays a short rising/falling tone on change (different for each).",
+    "category": "Status",
+    "allowMultiple": true,
+    "schema": [
+      {
+        "key": "dotColor",
+        "type": "string",
+        "label": "Caps Lock color",
+        "description": "Color of C while Caps Lock is on. Leave \"auto\" to use the bar active color. Any CSS color, e.g. #ff4444.",
+        "defaultValue": "auto"
+      },
+      {
+        "key": "numColor",
+        "type": "string",
+        "label": "Num Lock color",
+        "description": "Color of N while Num Lock is on. \"auto\" uses the theme accent.",
+        "defaultValue": "auto"
+      },
+      {
+        "key": "dotSize",
+        "type": "integer",
+        "label": "Letter size",
+        "description": "Adjusts the size of the letters.",
+        "defaultValue": 6,
+        "minimum": 2,
+        "maximum": 24
+      },
+      {
+        "key": "hideWhenOff",
+        "type": "boolean",
+        "label": "Hide when off",
+        "description": "Hide each letter while its lock is off instead of showing it dimmed.",
+        "defaultValue": false
+      },
+      {
+        "key": "dimOpacity",
+        "type": "integer",
+        "label": "Dim opacity (%)",
+        "description": "Brightness of each letter while its lock is off, from 0 to 100.",
+        "defaultValue": 35,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "key": "sound",
+        "type": "boolean",
+        "label": "Sound",
+        "description": "Play a short tone when Caps Lock or Num Lock changes.",
+        "defaultValue": true
+      }
+    ]
+  }
+}
