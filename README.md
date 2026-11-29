@@ -56,4 +56,4 @@ Para o Edge não mostrar o aviso "Restore pages" depois de um reboot, acrescente
 
 ## Licença
 
-MIT, exceto `omarchy-plugins/crisdias.lock-indicator`, que mantém a licença MIT original de Mero J.
+MIT, exceto `omarchy-plugins/crisdias.lock-indicator`, que mantém a licença MIT original de Mero J. Projeto original: <https://github.com/mero245/caps-indicator>.
