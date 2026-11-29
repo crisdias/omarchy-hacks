@@ -6,6 +6,8 @@ Before=systemd-hibernate.service
 
 [Service]
 Type=oneshot
+# Opcional: GALAXYBOOK_USER=<usuário> quando o dono da sessão de áudio não é o uid 1000.
+EnvironmentFile=-/etc/default/galaxybook-hibernate-recovery
 ExecStart=/usr/local/libexec/galaxybook-hibernate-recovery save
 
 [Install]
