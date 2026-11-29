@@ -4,8 +4,8 @@
 # Roda desanexado do terminal, então funciona mesmo se o terminal morrer junto com o Claude.
 # Log: ~/.cache/claude-desativar-corretor.log
 #
-# Desfazer: feche o Claude e rode
-#   cp ~/.config/Claude/Preferences.bak ~/.config/Claude/Preferences
+# Desfazer: feche o Claude e copie o backup mais antigo de volta
+#   cp ~/.config/Claude/Preferences.bak-corretor-<data> ~/.config/Claude/Preferences
 
 set -u
 LOG="$HOME/.cache/claude-desativar-corretor.log"
@@ -39,20 +39,31 @@ fi
 if [[ ! -f "$PREFS" ]]; then
   msg "ERRO: $PREFS não encontrado. Nada alterado."
 else
-  cp "$PREFS" "$PREFS.bak"
-  if python3 - "$PREFS" <<'EOF'
-import json, sys
+  # Backup datado (uma execução repetida não apaga o backup do original) e
+  # gravação por arquivo temporário + rename: se falhar, o Preferences fica como estava.
+  BACKUP="$PREFS.bak-corretor-$(date +%Y%m%d-%H%M%S)"
+  if cp -p "$PREFS" "$BACKUP" && python3 - "$PREFS" <<'EOF'
+import json, os, sys, tempfile
 p = sys.argv[1]
-d = json.load(open(p))
+with open(p, encoding='utf-8') as f:
+    d = json.load(f)
 d.setdefault('browser', {})['enable_spellchecking'] = False
 d.setdefault('spellcheck', {})['dictionaries'] = []
-json.dump(d, open(p, 'w'))
+fd, tmp = tempfile.mkstemp(prefix='.Preferences-', dir=os.path.dirname(p))
+try:
+    os.fchmod(fd, os.stat(p).st_mode & 0o777)
+    with os.fdopen(fd, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, p)
+except BaseException:
+    if os.path.exists(tmp):
+        os.unlink(tmp)
+    raise
 EOF
   then
-    msg "Corretor desativado (backup em Preferences.bak). Reabrindo o Claude..."
+    msg "Corretor desativado (backup em $(basename "$BACKUP")). Reabrindo o Claude..."
   else
-    cp "$PREFS.bak" "$PREFS"
-    msg "ERRO ao editar Preferences; original restaurado. Reabrindo o Claude..."
+    msg "ERRO ao editar Preferences; nada foi alterado. Reabrindo o Claude..."
   fi
 fi
 
