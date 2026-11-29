@@ -27,7 +27,16 @@ if [[ $(clients_on_ws | jq --arg c "$CLAUDE_CLASS" '[.[] | select(.class != $c)]
 fi
 
 # Tira o Claude do workspace por enquanto, para ele entrar depois no lugar certo.
-[[ -n $claude ]] && disp "hl.dsp.window.move({ workspace = \"special:cris-work-layout\", follow = false, window = \"address:$claude\" })"
+# Se algo falhar antes de ele voltar, o trap devolve a janela ao workspace.
+staged=
+restore_claude() {
+  [[ -n $staged ]] && disp "hl.dsp.window.move({ workspace = \"$WS\", follow = false, window = \"address:$claude\" })"
+}
+trap restore_claude EXIT
+if [[ -n $claude ]]; then
+  disp "hl.dsp.window.move({ workspace = \"special:cris-work-layout\", follow = false, window = \"address:$claude\" })"
+  staged=1
+fi
 
 # Espera uma janela nova da classe $1 aparecer no workspace e imprime o endereço.
 wait_window() {
@@ -56,6 +65,7 @@ disp "hl.dsp.focus({ window = \"address:$edge\" })"
 
 if [[ -n $claude ]]; then
   disp "hl.dsp.window.move({ workspace = \"$WS\", follow = true, window = \"address:$claude\" })"
+  staged=
   top=$claude
   sleep 0.3
 else
