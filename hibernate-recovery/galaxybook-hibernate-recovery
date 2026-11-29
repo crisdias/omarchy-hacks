@@ -5,9 +5,6 @@ state=/run/galaxybook-hibernate-brightness
 led=/sys/class/leds/samsung-galaxybook::kbd_backlight/brightness
 driver=/sys/bus/pci/drivers/sof-audio-pci-intel-tgl
 device=0000:00:1f.3
-user=${GALAXYBOOK_USER:-$(id -nu 1000)}  # dono da sessão de áudio (padrão: uid 1000)
-uid=$(id -u "$user") || exit 1
-runtime=/run/user/$uid
 
 case ${1:-} in
   save)
@@ -21,6 +18,11 @@ case ${1:-} in
   recover) ;;
   *) echo 'Uso: galaxybook-hibernate-recovery save|recover' >&2; exit 2 ;;
 esac
+
+# Dono da sessão de áudio (padrão: uid 1000). Se não existir, só o áudio fica de fora.
+user=${GALAXYBOOK_USER:-$(id -nu 1000 2>/dev/null)}
+uid=$(id -u "$user" 2>/dev/null) || uid=
+runtime=${uid:+/run/user/$uid}
 
 failed=0
 echo 'Recarregando driver Samsung'
@@ -46,6 +48,10 @@ userctl() {
 start_audio() {
   userctl start pipewire.socket pipewire-pulse.socket pipewire.service pipewire-pulse.service wireplumber.service
 }
+if [[ -z $uid ]]; then
+  echo "Usuário da sessão de áudio (${user:-uid 1000}) não encontrado; áudio não reinicializado" >&2
+  exit 1
+fi
 if [[ ! -S $runtime/bus || ! -e $driver/$device ]]; then
   echo 'Sessão de áudio ou dispositivo esperado indisponível; áudio não reinicializado' >&2
   exit 1
