@@ -27,7 +27,7 @@ claude plugin install model-corner --marketplace crisdias/omarchy-hacks
 | Pasta | O que faz |
 | --- | --- |
 | [`keyboard-backlight-keepalive`](keyboard-backlight-keepalive) | Serviço de usuário que reaplica o nível do backlight do teclado a cada 3 s, anulando o auto-off do firmware Samsung em ambiente claro. Respeita nível 0 e a tela de bloqueio. |
-| [`hibernate-recovery`](hibernate-recovery) | Units systemd que salvam o brilho do teclado antes de hibernar e, na volta, recarregam o driver `samsung_galaxybook` e reconectam o áudio SOF (alto-falantes mudos após hibernação). Instale com `sudo ./instalar.sh` (cria snapshot snapper antes). O usuário da sessão de áudio vem de `GALAXYBOOK_USER` (padrão: o de uid 1000). |
+| [`hibernate-recovery`](hibernate-recovery) | Units systemd que salvam o brilho do teclado antes de hibernar e, na volta, recarregam o driver `samsung_galaxybook` e reconectam o áudio SOF (alto-falantes mudos após hibernação). Instale com `sudo ./instalar.sh` (cria snapshot snapper antes). O usuário da sessão de áudio é o de uid 1000; para outro, crie `/etc/default/galaxybook-hibernate-recovery` com `GALAXYBOOK_USER=<usuário>`. |
 | [`xkb-brcris`](xkb-brcris) | Layout ABNT2 com AltGr + `-` = — e AltGr + `.` = … (Shift dá – e ·). Copie para `~/.config/xkb/symbols/` e use `kb_layout = "brcris"` (ver `hyprland/input.lua`). |
 
 ## Desktop (Hyprland / Omarchy)
