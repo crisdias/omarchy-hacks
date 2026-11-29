@@ -37,8 +37,13 @@ if [[ $atualizar -eq 0 ]]; then
     fi
   done
 fi
+if [[ $atualizar -eq 1 ]]; then
+  descricao='Antes de atualizar a recuperação após hibernação'
+else
+  descricao='Antes da automação de recuperação após hibernação'
+fi
 echo 'Criando snapshot do sistema antes da instalação...'
-snapper -c root create -p -d 'Antes da automação de recuperação após hibernação'
+snapper -c root create -p -d "$descricao"
 if [[ $atualizar -eq 1 ]]; then
   for pair in "galaxybook-hibernate-recovery:$helper" \
               "galaxybook-save-backlight.service:$save_unit" \
@@ -53,11 +58,18 @@ if [[ $atualizar -eq 1 ]]; then
 fi
 install -d -m 755 /usr/local/libexec
 install -o root -g root -m 755 "$src/galaxybook-hibernate-recovery" "$helper"
+# Verifica as units do repositório antes de copiá-las, para não deixar units
+# inválidas no lugar das instaladas (o verify exige o helper já instalado).
+systemd-analyze verify "$src/galaxybook-save-backlight.service" "$src/galaxybook-recover.service"
 install -o root -g root -m 644 "$src/galaxybook-save-backlight.service" "$save_unit"
 install -o root -g root -m 644 "$src/galaxybook-recover.service" "$recover_unit"
-systemd-analyze verify "$save_unit" "$recover_unit"
 systemctl daemon-reload
-systemctl enable galaxybook-save-backlight.service galaxybook-recover.service
+if [[ $atualizar -eq 1 ]]; then
+  # reenable refaz os links a partir do [Install] atual e apaga os de versões antigas.
+  systemctl reenable galaxybook-save-backlight.service galaxybook-recover.service
+else
+  systemctl enable galaxybook-save-backlight.service galaxybook-recover.service
+fi
 echo 'Instalação concluída. Verifique após uma hibernação.'
 echo 'Para desativar: sudo systemctl disable galaxybook-save-backlight.service galaxybook-recover.service'
 echo 'Para remover: sudo ./desinstalar.sh'
