@@ -5,4 +5,4 @@
 PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 HOST=${KPS_HOST:?defina KPS_HOST com o alias SSH do WSL}
 DIR=${KPS_DIR:-/mnt/c}
-exec ssh "$HOST" "cd $DIR && $PS -NoProfile -Command $(printf '%q' "$*")"
+exec ssh "$HOST" "cd $(printf '%q' "$DIR") && $PS -NoProfile -Command $(printf '%q' "$*")"
