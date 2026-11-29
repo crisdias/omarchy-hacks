@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Roda um comando PowerShell no Windows de outra máquina, via SSH no WSL dela.
 # KPS_HOST: alias SSH do WSL (obrigatório); KPS_DIR: pasta inicial no Windows (padrão /mnt/c).
+# O shell de login remoto precisa entender a saída de printf %q do Bash (bash ou zsh).
 # Uso: kps 'Get-Service | Select -First 5'
 PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 HOST=${KPS_HOST:?defina KPS_HOST com o alias SSH do WSL}
 DIR=${KPS_DIR:-/mnt/c}
-exec ssh "$HOST" "cd $DIR && $PS -NoProfile -Command $(printf '%q' "$*")"
+exec ssh "$HOST" "cd -- $(printf '%q' "$DIR") && $PS -NoProfile -Command $(printf '%q' "$*")"
