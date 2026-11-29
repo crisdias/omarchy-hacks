@@ -5,7 +5,7 @@
 # Log: ~/.cache/claude-desativar-corretor.log
 #
 # Desfazer: feche o Claude e copie o backup mais antigo de volta
-#   cp ~/.config/Claude/Preferences.bak-corretor-<data> ~/.config/Claude/Preferences
+#   cp "$(ls ~/.config/Claude/Preferences.bak-corretor-* | head -n1)" ~/.config/Claude/Preferences
 
 set -u
 LOG="$HOME/.cache/claude-desativar-corretor.log"
@@ -41,8 +41,8 @@ if [[ ! -f "$PREFS" ]]; then
 else
   # Backup datado (uma execução repetida não apaga o backup do original) e
   # gravação por arquivo temporário + rename: se falhar, o Preferences fica como estava.
-  BACKUP="$PREFS.bak-corretor-$(date +%Y%m%d-%H%M%S)"
-  if cp -p "$PREFS" "$BACKUP" && python3 - "$PREFS" <<'EOF'
+  if BACKUP=$(mktemp "$PREFS.bak-corretor-$(date +%Y%m%d-%H%M%S)-XXXXXX") &&
+     { cp -p "$PREFS" "$BACKUP" || { rm -f -- "$BACKUP"; false; }; } && python3 - "$PREFS" <<'EOF'
 import json, os, sys, tempfile
 p = sys.argv[1]
 with open(p, encoding='utf-8') as f:
