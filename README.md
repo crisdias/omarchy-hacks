@@ -41,7 +41,7 @@ claude plugin install model-corner --marketplace crisdias/omarchy-hacks
 | [`workspace-restorer-tiles`](workspace-restorer-tiles) | Complemento para o plugin Workspace Restorer: reconstrói arranjos dwindle (lado a lado, ou esquerda + duas à direita) depois que os apps abrem. Tem testes (`python -m pytest`). |
 | [`bar-indicators`](bar-indicators) | Indicadores de CPU/memória e de disco para a barra do Omarchy, mais um sino que abre o histórico de notificações. Trechos do `shell.json` em `shell.json.snippet`. |
 | [`omarchy-plugins/crisdias.lock-indicator`](omarchy-plugins/crisdias.lock-indicator) | Fork do indicador de Caps Lock de Mero J. (MIT): letras C e N na barra e um bipe diferente para cada lock. Os sons são gerados por `sounds/generate.py`. |
-| [`wallpaper-random`](wallpaper-random) | Sorteia um fundo de uma pasta a cada login e a cada troca de tema (hooks `post-boot.d` e `theme-set.d` do Omarchy). |
+| [`wallpaper-random`](wallpaper-random) | Sorteia um fundo de uma pasta a cada login e a cada troca de tema. O script vai em `~/.local/bin/`; copie o conteúdo de `hooks/` para `~/.config/omarchy/hooks/`, mantendo as subpastas `post-boot.d` e `theme-set.d`. |
 | [`themes/ristretto-frieren`](themes/ristretto-frieren) | Cores do tema Ristretto com o ícone Yaru-yellow, para usar com fundos próprios (os fundos não estão aqui). |
 
 ## Aplicativos
