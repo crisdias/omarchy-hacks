@@ -38,7 +38,7 @@ claude plugin install model-corner --marketplace crisdias/omarchy-hacks
 | [`show-desktop`](show-desktop) | Mostra o desktop indo para um workspace vazio e volta ao de origem com o layout intacto (`toggle`, `hide`, `restore`). |
 | [`window-overview`](window-overview) | Visão das janelas do workspace atual em Quickshell, com miniaturas ao vivo e ícones; clique foca a janela. Fica em `~/.local/share/helpdesk-window-overview/shell.qml`. |
 | [`work-layout`](work-layout) | Monta meu layout de trabalho em tiles no workspace 1: Edge à esquerda, Claude Desktop e um terminal (em `$CRIS_WORK_DIR`) empilhados à direita. |
-| [`workspace-restorer-tiles`](workspace-restorer-tiles) | Complemento para o plugin Workspace Restorer: reconstrói arranjos dwindle (lado a lado, ou esquerda + duas à direita) depois que os apps abrem. Tem testes (`python -m pytest`). |
+| [`workspace-restorer-tiles`](workspace-restorer-tiles) | Complemento para o plugin Workspace Restorer: reconstrói arranjos dwindle (lado a lado, ou esquerda + duas à direita) depois que os apps abrem. Tem testes (`python3 -m unittest` dentro da pasta). |
 | [`bar-indicators`](bar-indicators) | Indicadores de CPU/memória e de disco para a barra do Omarchy, mais um sino que abre o histórico de notificações. Trechos do `shell.json` em `shell.json.snippet`. |
 | [`omarchy-plugins/crisdias.lock-indicator`](omarchy-plugins/crisdias.lock-indicator) | Fork do indicador de Caps Lock de Mero J. (MIT): letras C e N na barra e um bipe diferente para cada lock. Os sons são gerados por `sounds/generate.py`. |
 | [`wallpaper-random`](wallpaper-random) | Sorteia um fundo de uma pasta a cada login e a cada troca de tema (hooks `post-boot.d` e `theme-set.d` do Omarchy). |
