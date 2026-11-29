@@ -23,7 +23,8 @@ import tempfile
 from pathlib import Path
 
 base = Path(sys.argv[1])
-paths = [base / 'Preferences', base / 'Partitions/codex-browser-app/Preferences']
+# Perfil padrão mais todas as partições (ex.: codex-mcp-app-sandbox%3Ashared).
+paths = [base / 'Preferences'] + sorted(base.glob('Partitions/*/Preferences'))
 paths = [p for p in paths if p.is_file()]
 documents = [(p, json.loads(p.read_text(encoding='utf-8'))) for p in paths]
 stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
