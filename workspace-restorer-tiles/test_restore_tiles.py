@@ -28,6 +28,12 @@ class RestoreTilesTest(unittest.TestCase):
             self.assertEqual(rt.reconstruct('1', SAVED, current[:-1]), 'missing or additional tiled windows')
             call.assert_not_called()
 
+    def test_live_window_without_class_is_a_mismatch(self):
+        current=live(); del current[0]['class']
+        with patch.object(rt, 'dispatch') as call:
+            self.assertEqual(rt.reconstruct('1', SAVED, current), 'missing or additional tiled windows')
+            call.assert_not_called()
+
     def test_rebuild_in_order_and_resize(self):
         current=live(); commands=[]
         def dispatch(code): commands.append(code)

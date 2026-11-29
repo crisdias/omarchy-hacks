@@ -54,7 +54,7 @@ def reconstruct(workspace, saved, live):
     if any(n != 1 for n in Counter(classes).values()):
         return 'duplicate app classes'
     tiles = [w for w in live if str(w.get('workspace', {}).get('name')) == workspace and w.get('mapped') and not w.get('floating') and not w.get('fullscreen')]
-    if Counter(w['class'].lower() for w in tiles) != Counter(classes):
+    if Counter(str(w.get('class', '')).lower() for w in tiles) != Counter(classes):
         return 'missing or additional tiled windows'
     addresses = {w['class'].lower(): w['address'] for w in tiles}
     if any(not re.fullmatch(r'0x[0-9a-fA-F]+', a) for a in addresses.values()):
